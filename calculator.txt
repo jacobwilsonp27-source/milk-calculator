@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Milk Calculator</title>
+    <style>
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+      }
+
+      /* Square box */
+      .square-box {
+        width: 250px;
+        height: auto;
+        border: 3px solid #fff;
+        border-radius: 20px;
+        padding: 20px;
+        color: #fff;
+        text-align: center;
+        box-shadow: 0 0 20px #fff, 0 0 40px #aaa;
+      }
+
+      input {
+        width: 80%;
+        padding: 8px;
+        margin: 10px 0;
+        border-radius: 10px;
+        border: none;
+        text-align: center;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        background: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      #result {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="square-box">
+      <h3>Milk Calculator</h3>
+      <p>½ Liter Milk = ₹20</p>
+      <input type="number" id="days" placeholder="Enter days" />
+      <br />
+      <button onclick="calculate()">Calculate</button>
+      <div id="result"></div>
+    </div>
+
+    <script>
+      function calculate() {
+        const halfLiterMilk = 20; // price of half liter milk
+        const days = document.getElementById("days").value;
+        if (days) {
+          const total = halfLiterMilk * parseInt(days);
+          document.getElementById("result").innerText = "Total Amount: ₹" + total;
+        } else {
+          document.getElementById("result").innerText = "Please enter number of days.";
+        }
+      }
+    </script>
+  </body>
+</html>

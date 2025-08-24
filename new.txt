@@ -1,0 +1,4 @@
+half_litter_milk = 20
+days_bought = int(input())
+amount_to_give = (half_litter_milk)*(days_bought)
+print(amount_to_give)

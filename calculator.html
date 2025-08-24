@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Milk Calculator with Splash</title>
+    <style>
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: #000;
+        font-family: Arial, sans-serif;
+      }
+
+      /* Splash screen */
+      #splash {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        opacity: 1;
+        transition: opacity 1s ease;
+      }
+
+      #splash img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Main screen */
+      #main {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+
+      /* Square calculator box */
+      .square-box {
+        width: 260px;
+        border: 2px solid #fff;
+        border-radius: 20px;
+        padding: 20px;
+        color: #fff;
+        text-align: center;
+        box-shadow: 0 0 20px #fff, 0 0 40px #aaa;
+        transform: scale(0.5);
+        opacity: 0;
+        transition: transform 0.8s ease, opacity 0.8s ease;
+      }
+
+      .square-box.show {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      input, select {
+        width: 90%;
+        padding: 8px;
+        margin: 10px 0;
+        border-radius: 10px;
+        border: none;
+        text-align: center;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        background: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 5px;
+      }
+
+      #result {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      /* Shake animation */
+      @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        50% { transform: translateX(8px); }
+        75% { transform: translateX(-8px); }
+        100% { transform: translateX(0); }
+      }
+
+      .shake {
+        animation: shake 0.4s;
+      }
+
+      /* Error glow */
+      .error-glow {
+        box-shadow: 0 0 20px red, 0 0 40px darkred;
+      }
+
+      /* Success glow */
+      .success-glow {
+        box-shadow: 0 0 20px lime, 0 0 40px green;
+      }
+
+      /* Success green text */
+      .success {
+        color: lightgreen;
+      }
+
+      /* Error red text */
+      .error {
+        color: red;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash Screen -->
+    <div id="splash">
+      <img src="calculator pic.png" alt="Splash Image" />
+    </div>
+
+    <!-- Main Black Screen with Calculator -->
+    <div id="main">
+      <div class="square-box" id="box">
+        <h3>Milk Calculator</h3>
+        <select id="milkType">
+          <option value="20">½ Liter - ₹20</option>
+          <option value="40">1 Liter - ₹40</option>
+        </select>
+        <input type="number" id="days" placeholder="Enter days" />
+        <br />
+        <button onclick="calculate()">Calculate</button>
+        <button onclick="resetCalc()">Reset</button>
+        <div id="result"></div>
+      </div>
+    </div>
+     <audio id="popSound" src="pop.mp3" preload="auto"></audio>
+     <audio id="errorSound" src="error.mp3" preload="auto"></audio>
+
+
+<script>
+  // Splash fade-out and Main fade-in
+  setTimeout(() => {
+    const splash = document.getElementById("splash");
+    const main = document.getElementById("main");
+    const box = document.getElementById("box");
+    const popSound = document.getElementById("popSound"); 
+    
+
+    splash.style.opacity = "0";
+    setTimeout(() => {
+      splash.style.display = "none";
+      main.style.opacity = "1"; // fade in main content
+      setTimeout(() => {
+        box.classList.add("show"); // zoom + fade-in effect
+        popSound.currentTime=0;
+        popSound.play(); 
+      }, 200);
+    }, 1000);
+  }, 3000);
+
+  // Calculate
+  function calculate() {
+    const price = parseInt(document.getElementById("milkType").value);
+    const days = document.getElementById("days").value;
+    const box = document.getElementById("box");
+    const result = document.getElementById("result");
+    const popSound = document.getElementById("popSound"); 
+    const errorSound = document.getElementById("errorSound");
+
+    popSound.currentTime = 0; // rewind so it plays every click
+    popSound.play();
+
+    if (days) {
+      const total = price * parseInt(days);
+      result.innerText = "Total Amount: ₹" + total;
+      result.classList.remove("error");
+      result.classList.add("success");
+      box.classList.remove("error-glow");
+      box.classList.add("success-glow");
+
+      popSound.currentTime = 0;
+      popSound.play();
+    } else {
+      result.innerText = "Please enter number of days.";
+      result.classList.remove("success");
+      result.classList.add("error");
+      box.classList.remove("success-glow");
+      box.classList.add("shake", "error-glow");
+
+      errorSound.currentTime = 0;
+      errorSound.play();
+
+      setTimeout(() => {
+        box.classList.remove("shake", "error-glow");
+      }, 600);
+    }
+  }
+
+  // Reset
+  function resetCalc() {
+    document.getElementById("milkType").selectedIndex = 0;
+    document.getElementById("days").value = "";
+    const result = document.getElementById("result");
+    const popSound = document.getElementById("popSound"); // ✅ add here
+    popSound.currentTime = 0;
+    popSound.play();
+    result.innerText = "";
+    result.classList.remove("success", "error");
+    const box = document.getElementById("box");
+    box.classList.remove("success-glow", "error-glow");
+
+  }
+  document.getElementById("days").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();  // stops default submit/reload
+    calculate();
+  }
+});
+</script>
+
+  </body>
+</html>
